@@ -120,7 +120,7 @@ main{padding:14px 16px}
 
 /* tab bar */
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
-.tabs-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 62px 1fr 1fr 1fr 1fr;align-items:center}
+.tabs-in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 62px 1fr 1fr 1fr 1fr 1fr;align-items:center}
 .tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:10px;font-weight:700;color:var(--muted);height:52px;justify-content:center;border-radius:12px}
 .tab.on{color:var(--blue)}
 .fab{width:56px;height:56px;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:grid;place-items:center;margin:-26px auto 0;box-shadow:0 6px 18px rgba(44,116,198,.45);border:4px solid var(--card)}
@@ -234,7 +234,8 @@ const $=id=>document.getElementById(id);
 const qsa=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',debt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a1.8 1.8 0 0 1 0 3.5h-3a1.8 1.8 0 0 0 0 3.5H15"/>',plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M7 17L17 7M9 7h8v8"/>',down:'<path d="M7 7l10 10M17 9v8H9"/>',swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pin:'<path d="M12 16v6M8 3h8l-1 6 3 3H6l3-3z"/>',chart:'<path d="M5 20v-8M12 20V4M19 20v-5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>'};
+const FULLM=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const IC={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',list:'<path d="M4 6h16M4 12h16M4 18h10"/>',bill:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',debt:'<circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5h4.5a1.8 1.8 0 0 1 0 3.5h-3a1.8 1.8 0 0 0 0 3.5H15"/>',plus:'<path d="M12 5v14M5 12h14"/>',left:'<path d="M15 5l-7 7 7 7"/>',right:'<path d="M9 5l7 7-7 7"/>',more:'<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',up:'<path d="M7 17L17 7M9 7h8v8"/>',down:'<path d="M7 7l10 10M17 9v8H9"/>',swap:'<path d="M7 7h12l-3-3M17 17H5l3 3"/>',search:'<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',pin:'<path d="M12 16v6M8 3h8l-1 6 3 3H6l3-3z"/>',chart:'<path d="M5 20v-8M12 20V4M19 20v-5"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',wallet:'<path d="M4 7a2 2 0 0 1 2-2h11v3"/><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M16 14h2"/>'};
 const ic=(n,s=20)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
 const money=n=>{n=Number(n)||0;if(Math.abs(n)<0.005)n=0;return(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})};
 const mk=d=>String(d).slice(0,7);
@@ -247,7 +248,7 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 
 /* ---------- storage (same keys as the original tracker, so old data and backups still work) ---------- */
-const K={notes:'zzaz_notes_v1',rec:'zzaz_money_manager_v3',sch:'zzaz_all_schedules_v1',dates:'zzaz_schedule_dates_v1',debt:'zzaz_personal_debts_v1',cat:'zzaz_custom_categories_v1',title:'zzaz_tracker_title_v1'};
+const K={notes:'zzaz_notes_v1',rec:'zzaz_money_manager_v3',sch:'zzaz_all_schedules_v1',dates:'zzaz_schedule_dates_v1',debt:'zzaz_personal_debts_v1',cat:'zzaz_custom_categories_v1',title:'zzaz_tracker_title_v1',sav:'zzaz_savings_v1'};
 const readJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const BASE_CATS=['Loan','Installment','Bill','Subscription','Vehicle','Commitment','Utilities','Family','Cash','Cash withdrawal','Appliance','Salary','Other'];
@@ -256,14 +257,17 @@ let records=readJSON(K.rec,[]);if(!Array.isArray(records))records=[];
 let schedules=readJSON(K.sch,[]);if(!Array.isArray(schedules))schedules=[];
 let debts=readJSON(K.debt,[]);if(!Array.isArray(debts))debts=[];
 let notes=readJSON(K.notes,[]);if(!Array.isArray(notes))notes=[];
+let savings=readJSON(K.sav,[]);if(!Array.isArray(savings))savings=[];
+let carryMemo={},carryFirst;
 let categories=readJSON(K.cat,null);
 categories=Array.isArray(categories)?categories.filter(c=>typeof c==='string'&&c.trim()):BASE_CATS.slice();
 LOCKED.forEach(c=>{if(!categories.includes(c))categories.push(c)});
 [...records,...schedules].forEach(x=>{if(x.category&&x.category!=='Transfer'&&!categories.includes(x.category))categories.push(x.category)});
 let title=(()=>{try{return localStorage.getItem(K.title)||'ZZ & AZ Tracker'}catch(e){return'ZZ & AZ Tracker'}})();
 function persist(){
+  carryMemo={};carryFirst=undefined;
   if(typeof cloudDirty==='function')cloudDirty();
-  writeRaw(K.notes,JSON.stringify(notes));writeRaw(K.rec,JSON.stringify(records));writeRaw(K.sch,JSON.stringify(schedules));writeRaw(K.debt,JSON.stringify(debts));writeRaw(K.cat,JSON.stringify(categories));
+  writeRaw(K.notes,JSON.stringify(notes));writeRaw(K.rec,JSON.stringify(records));writeRaw(K.sch,JSON.stringify(schedules));writeRaw(K.debt,JSON.stringify(debts));writeRaw(K.cat,JSON.stringify(categories));writeRaw(K.sav,JSON.stringify(savings));
   writeRaw(K.dates,JSON.stringify(Object.fromEntries(schedules.map(x=>[x.id,{startMonth:x.startMonth,endMonth:x.endMonth,startLabel:x.startLabel,endLabel:x.endLabel}]))));
 }
 
@@ -281,7 +285,28 @@ const monthRecs=(m,o=S.owner)=>records.filter(r=>mk(r.date)===m&&(o==='Both'||r.
 function debtNew(m,o=S.owner){const used=new Set(),out=[];debts.forEach(d=>{const cred=d.dir==='owed'?d.owner:linkedTo(d);if(!cred||!(o==='Both'||cred===o))return;ensurePay(d);const payer=d.dir==='owed'?d.person:d.owner;d.payments.forEach(p=>{if(!p.date||mk(p.date)!==m)return;if(d.dir==='owed'){const pn=String(d.person||'').trim().toLowerCase();const hit=records.find(r=>!used.has(r.id)&&r.type==='Income'&&r.category==='Debt'&&r.owner===d.owner&&r.date===p.date&&Math.abs(Number(r.amount)-Number(p.amount))<0.005&&String(r.desc||'').trim().toLowerCase().startsWith(pn));if(hit){used.add(hit.id);return}}out.push({d,p,payer,cred})})});return out}
 function debtIn(m,o=S.owner){return debtNew(m,o).reduce((t,x)=>t+(Number(x.p.amount)||0),0)}
 const counted=r=>!r.scheduleId||!!r.paid;
-function totals(list,m,o){let salary=0,otherInc=0,expense=0,out=0,into=0,debt=0;if(m)debt=debtIn(m,o);list.forEach(r=>{if(!counted(r))return;const a=Number(r.amount)||0;if(r.type==='Income'){if(r.scheduleId)salary+=a;else otherInc+=a}else if(r.type==='Expense')expense+=a;else if(r.type==='Transfer Out')out+=a;else if(r.type==='Transfer In')into+=a});otherInc+=debt;const income=salary+otherInc;return{salary,otherInc,income,expense,debt,balance:income-expense,out,into,totalIn:income+into,net:income-expense-out+into}}
+function totals(list,m,o,nc){let salary=0,otherInc=0,expense=0,out=0,into=0,debt=0,carry=0;if(m)debt=debtIn(m,o);if(m&&!nc)carry=carryOf(m,o);list.forEach(r=>{if(!counted(r))return;const a=Number(r.amount)||0;if(r.type==='Income'){if(r.scheduleId)salary+=a;else otherInc+=a}else if(r.type==='Expense')expense+=a;else if(r.type==='Transfer Out')out+=a;else if(r.type==='Transfer In')into+=a});otherInc+=debt+carry;const income=salary+otherInc;return{salary,otherInc,income,expense,debt,carry,balance:income-expense,out,into,totalIn:income+into,net:income-expense-out+into}}
+/* Left-over money of a month moves to the next month as income (only a positive balance is carried). */
+function firstMonth(){if(carryFirst!==undefined)return carryFirst;let f=null;const up=d=>{if(!d)return;const k=mk(d);if(!f||k<f)f=k};records.forEach(r=>{if(counted(r))up(r.date)});debts.forEach(d=>{ensurePay(d);d.payments.forEach(p=>up(p.date))});carryFirst=f;return f}
+function carryOf(m,o=S.owner){
+  if(o==='Both')return carryOf(m,'ZZ')+carryOf(m,'AZ');
+  const first=firstMonth();if(!first||m<=first||mDiff(first,m)>240)return 0;
+  const memo=carryMemo[o]||(carryMemo[o]={});
+  if(memo[m]!==undefined)return memo[m];
+  let c=0;
+  for(let k=first;k<m;k=mAdd(k,1)){memo[k]=c;c=Math.max(0,Math.round((totals(monthRecs(k,o),k,o,true).net+c)*100)/100)}
+  memo[m]=c;return c;
+}
+const carryName=m=>FULLM[+mAdd(m,-1).slice(5,7)-1];
+function carryRows(q){
+  if(S.cat||(S.type!=='All'&&S.type!=='Income'))return [];
+  const owners=S.owner==='Both'?['ZZ','AZ']:[S.owner],ms=[],out=[];
+  if(S.all){const f=firstMonth();if(f){const last=[mk(todayStr()),...records.filter(counted).map(r=>mk(r.date))].sort().pop();for(let k=mAdd(f,1);k<=last;k=mAdd(k,1))ms.push(k)}}else ms.push(S.month);
+  ms.forEach(m=>owners.forEach(o=>{const c=carryOf(m,o);if(c<0.005)return;const desc=carryName(m)+' balance';
+    if(q&&!(desc+' brought forward').toLowerCase().includes(q))return;
+    out.push({id:'carry:'+m+':'+o,carry:true,month:mAdd(m,-1),date:m+'-01',owner:o,type:'Income',category:'Brought forward',desc,amount:c,paymentMethod:''})}));
+  return out;
+}
 const isPlus=t=>t==='Income'||t==='Transfer In';
 const kind=t=>t==='Income'?'income':t==='Expense'?'expense':'transfer';
 const rec=id=>records.find(r=>r.id===id);
@@ -312,7 +337,7 @@ const schedOwner=sc=>S.owner==='Both'||sc.owner===S.owner;
 
 /* ---------- undo + toast ---------- */
 let snap=null,toastTimer=null;
-const snapshot=()=>{snap=JSON.stringify({records,schedules,debts,categories,notes})};
+const snapshot=()=>{snap=JSON.stringify({records,schedules,debts,categories,notes,savings})};
 function toast(msg,undo){$('toastMsg').textContent=msg;$('undoBtn').hidden=!undo;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),undo?5500:2400)}
 function commit(){persist();render()}
 
@@ -324,10 +349,10 @@ function render(){
   qsa('[data-a="prevMonth"]')[0].innerHTML=ic('left',18);qsa('[data-a="nextMonth"]')[0].innerHTML=ic('right',18);
   $('mlabel').textContent=ml(S.month);
   qsa('[data-seg="owner"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.owner));
-  const tabs=[['home','Home','home'],['act','Activity','list'],null,['bills','Bills','bill'],['debts','Debts','debt'],['rep','Report','chart'],['acct',(typeof cfgOk!=='undefined'&&cfgOk&&!(CLOUD&&CLOUD.ref))?'Sign in':'Account','user']];
-  $('tabs').innerHTML=tabs.map(t=>t?`<button class="tab ${S.view===t[0]?'on':''}" data-a="view" data-v="${t[0]}" ${S.view===t[0]?'aria-current="page"':''}>${ic(t[2],22)}${t[1]}</button>`:`<button class="fab" data-a="add" aria-label="${S.view==='debts'?'Add debt':'Add transaction'}">${ic('plus',26)}</button>`).join('');
+  const tabs=[['home','Home','home'],['act','Activity','list'],null,['bills','Bills','bill'],['debts','Debts','debt'],['sav','Savings','wallet'],['rep','Report','chart'],['acct',(typeof cfgOk!=='undefined'&&cfgOk&&!(CLOUD&&CLOUD.ref))?'Sign in':'Account','user']];
+  $('tabs').innerHTML=tabs.map(t=>t?`<button class="tab ${S.view===t[0]?'on':''}" data-a="view" data-v="${t[0]}" ${S.view===t[0]?'aria-current="page"':''}>${ic(t[2],22)}${t[1]}</button>`:`<button class="fab" data-a="add" aria-label="${S.view==='debts'?'Add debt':S.view==='sav'?'Add saving':'Add transaction'}">${ic('plus',26)}</button>`).join('');
   const v=$('view');
-  v.innerHTML=({home:homeView,act:actView,bills:billsView,debts:debtsView,rep:reportView,acct:accountView})[S.view]();
+  v.innerHTML=({home:homeView,act:actView,bills:billsView,debts:debtsView,rep:reportView,sav:savView,acct:accountView})[S.view]();
   document.querySelector('.ctrl').hidden=S.view==='acct';
   if(S.view==='act')renderActList();
 }
@@ -335,7 +360,7 @@ function txRow(r,opts={}){
   const k=kind(r.type),sign=isPlus(r.type)?'+':'−';
   const sub=[r.category,r.owner,r.toPerson?'to '+r.toPerson:'',(r.scheduleId&&!String(r.type).startsWith('Transfer'))?(r.paid?(r.type==='Income'?'received':'paid'):'due'):(r.scheduleId?(r.type==='Transfer Out'?(r.paid?'transferred':'not transferred yet'):'every month'):(r.paymentMethod||''))].filter(Boolean).join(' · ');
   const amtCls=k==='income'?'pos':k==='expense'?'':'';
-  return `<button class="row" data-a="txOpen" data-id="${esc(r.id)}"><span class="badge ${k}">${ic(k==='income'?'up':k==='expense'?'down':'swap',19)}</span><span class="rmain"><span class="rtitle">${esc(r.desc)}</span><span class="rsub">${esc(sub)}${opts.date?' · '+esc(r.date):''}</span></span><span class="ramt ${amtCls}">${sign}${money(r.amount)}</span></button>`;
+  return `<button class="row" ${r.carry?`data-a="carryOpen" data-v="${esc(r.month)}" data-o="${esc(r.owner)}"`:`data-a="txOpen" data-id="${esc(r.id)}"`}><span class="badge ${k}">${ic(k==='income'?'up':k==='expense'?'down':'swap',19)}</span><span class="rmain"><span class="rtitle">${esc(r.desc)}</span><span class="rsub">${esc(sub)}${opts.date?' · '+esc(r.date):''}</span></span><span class="ramt ${amtCls}">${sign}${money(r.amount)}</span></button>`;
 }
 function salarySec(){
   const inc=records.filter(r=>r.scheduleId&&r.type==='Income'&&mk(r.date)===S.month&&(S.owner==='Both'||r.owner===S.owner));
@@ -350,15 +375,15 @@ function reportView(){
   return `<div class="stack">${p.chart}${p.spend}${p.act}<button class="btn ghost block" data-a="printSheet">Print A4 report</button></div>`;
 }
 function homeParts(){
-  if(!records.length&&!schedules.length&&!debts.length&&!notes.length){
+  if(!records.length&&!schedules.length&&!debts.length&&!notes.length&&!savings.length){
     return `<div class="card empty"><b>Welcome</b>Add your first salary, bill or spending. Everything stays on this phone.<div class="btns"><button class="btn block" data-a="add">${ic('plus',18)} Add first transaction</button><button class="btn ghost block" data-a="importSheet">Import a backup</button></div></div>`;
   }
   const list=monthRecs(S.month),t=totals(list,S.month),xfer=t.into-t.out,flowIn=t.income,flowOut=t.expense;
-  const hero=`<section class="card hero"><div class="lbl">Left in ${ml(S.month)}${S.owner!=='Both'?' · '+S.owner:''}</div><div class="big ${t.net<0?'neg':'pos'}">${money(t.net)}</div>${t.debt?`<div class="muted" style="margin-top:2px">Other income includes ${money(t.debt)} debt paid back to you</div>`:''}<div class="flow" aria-hidden="true"><i class="in" style="flex:${flowIn||0.001}"></i><i class="out" style="flex:${flowOut||0.001}"></i></div><div class="trio" style="grid-template-columns:1fr 1fr;row-gap:12px"><div style="grid-column:1/-1"><span>Salary received</span><b class="pos">${money(t.salary)}</b></div><button type="button" data-a="hdet" data-v="in" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Transfer in ›</span><b class="pos">${t.into?'+':''}${money(t.into)}</b></button><button type="button" data-a="hdet" data-v="out" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Transfer out ›</span><b class="neg">${t.out?'−':''}${money(t.out)}</b></button><button type="button" data-a="otherIncome" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Other income ›</span><b class="pos">${money(t.otherInc)}</b></button><button type="button" data-a="hdet" data-v="exp" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Money out ›</span><b class="neg">${money(t.expense)}</b></button></div></section>`;
+  const hero=`<section class="card hero"><div class="lbl">Left in ${ml(S.month)}${S.owner!=='Both'?' · '+S.owner:''}</div><div class="big ${t.net<0?'neg':'pos'}">${money(t.net)}</div>${t.debt?`<div class="muted" style="margin-top:2px">Other income includes ${money(t.debt)} debt paid back to you</div>`:''}${t.carry?`<button type="button" class="link" data-a="carryOpen" data-v="${mAdd(S.month,-1)}" data-o="${S.owner}" style="display:block;text-align:left;padding:2px 0 0;font-weight:600">Includes ${money(t.carry)} from ${carryName(S.month)} balance ›</button>`:''}<div class="flow" aria-hidden="true"><i class="in" style="flex:${flowIn||0.001}"></i><i class="out" style="flex:${flowOut||0.001}"></i></div><div class="trio" style="grid-template-columns:1fr 1fr;row-gap:12px"><div style="grid-column:1/-1"><span>Salary received</span><b class="pos">${money(t.salary)}</b></div><button type="button" data-a="hdet" data-v="in" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Transfer in ›</span><b class="pos">${t.into?'+':''}${money(t.into)}</b></button><button type="button" data-a="hdet" data-v="out" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Transfer out ›</span><b class="neg">${t.out?'−':''}${money(t.out)}</b></button><button type="button" data-a="otherIncome" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Other income ›</span><b class="pos">${money(t.otherInc)}</b></button><button type="button" data-a="hdet" data-v="exp" style="text-align:left;background:none;border:0;padding:0;color:inherit;font:inherit"><span>Money out ›</span><b class="neg">${money(t.expense)}</b></button></div></section>`;
   // chart
-  const y=S.month.slice(0,4),ms=MONTHS.map((_,i)=>`${y}-${pad(i+1)}`),vals=ms.map(k=>totals(monthRecs(k),k)),max=Math.max(1,...vals.flatMap(v=>[v.income,v.expense]));
+  const y=S.month.slice(0,4),ms=MONTHS.map((_,i)=>`${y}-${pad(i+1)}`),vals=ms.map(k=>totals(monthRecs(k),k)),max=Math.max(1,...vals.flatMap(v=>[v.income-v.carry,v.expense]));
   const sel=vals[ms.indexOf(S.month)];
-  const chart=`<section class="card"><div class="h" style="margin-top:0"><h2>${y} month by month</h2><span class="muted">Tap a month</span></div><div class="chart" data-noswipe>${ms.map((k,i)=>`<button class="col ${k===S.month?'sel':''}" data-a="pickMonth" data-v="${k}" aria-label="${ml(k)}: in ${money(vals[i].income)}, out ${money(vals[i].expense)}"><span class="bars"><i class="b in" style="height:${Math.max(2,vals[i].income/max*100)}%"></i><i class="b out" style="height:${Math.max(2,vals[i].expense/max*100)}%"></i></span><span class="mlbl">${MONTHS[i]}</span></button>`).join('')}</div><div class="readout"><span>${ml(S.month)}</span><span><span class="pos">In ${money(sel.income)}</span> &nbsp; <span class="neg">Out ${money(sel.expense)}</span></span></div></section>`;
+  const chart=`<section class="card"><div class="h" style="margin-top:0"><h2>${y} month by month</h2><span class="muted">Tap a month</span></div><div class="chart" data-noswipe>${ms.map((k,i)=>`<button class="col ${k===S.month?'sel':''}" data-a="pickMonth" data-v="${k}" aria-label="${ml(k)}: in ${money(vals[i].income-vals[i].carry)}, out ${money(vals[i].expense)}"><span class="bars"><i class="b in" style="height:${Math.max(2,(vals[i].income-vals[i].carry)/max*100)}%"></i><i class="b out" style="height:${Math.max(2,vals[i].expense/max*100)}%"></i></span><span class="mlbl">${MONTHS[i]}</span></button>`).join('')}</div><div class="readout"><span>${ml(S.month)}</span><span><span class="pos">In ${money(sel.income-sel.carry)}</span> &nbsp; <span class="neg">Out ${money(sel.expense)}</span></span></div></section>`;
   // accounts
   let acc='';
   if(S.owner==='Both'){acc=`<div class="acc">${['ZZ','AZ'].map(p=>{const x=totals(monthRecs(S.month,p),S.month,p);return `<button class="card" data-a="owner" data-v="${p}"><div class="nm">${p} account</div><div class="v ${x.net<0?'neg':''}">${money(x.net)}</div><small>In ${money(x.income)}</small><small>Out ${money(x.expense)}</small><small>Transfers +${money(x.into)} / −${money(x.out)}</small></button>`}).join('')}</div>`}
@@ -406,7 +431,7 @@ function renderActList(){
   const q=S.q.trim().toLowerCase();
   let list=records.filter(r=>counted(r)&&(S.owner==='Both'||r.owner===S.owner)&&(S.all||mk(r.date)===S.month)&&(S.type==='All'||(S.type==='Transfer'?String(r.type).startsWith('Transfer'):r.type===S.type))&&(!S.cat||r.category===S.cat)&&(!q||`${r.desc} ${r.category} ${r.note||''}`.toLowerCase().includes(q)));
   list.sort((a,b)=>b.date.localeCompare(a.date));
-  const total=list.length;list=list.slice(0,150);
+  list=list.concat(carryRows(q));list.sort((a,b)=>b.date.localeCompare(a.date));const total=list.length;list=list.slice(0,150);
   if(!list.length){$('actList').innerHTML=`<div class="empty"><b>No matches</b>Try another month, or clear the filters.</div>`;return}
   const dayTot={};let spent=0,gain=0;list.forEach(r=>{if(r.type==='Expense'){dayTot[r.date]=(dayTot[r.date]||0)+Number(r.amount);spent+=Number(r.amount)}else if(r.type==='Income')gain+=Number(r.amount)});
   let html=`<div class="muted" style="margin:10px 2px 0">${total} item${total>1?'s':''}${spent?' · Spent −'+money(spent):''}${gain?' · Income +'+money(gain):''}</div>`,last='';
@@ -506,6 +531,40 @@ function debtSheet(id){
    <p class="errmsg" id="err" role="alert"></p>
    <div class="btns"><button class="btn block" type="submit">${d?'Save changes':'Save'}</button>${d?`<button type="button" class="btn danger block" data-a="debtDelete" data-id="${esc(id)}">Delete</button>`:''}</div>
   </form>`,()=>{if(!d)setTimeout(()=>{const a=$('dAmt');a&&a.focus()},300)});
+}
+
+/* ---------- savings ---------- */
+function savView(){
+  const f=S.savF||'All',mine=savings.filter(s=>S.owner==='Both'||s.owner===S.owner),sg=s=>(s.kind==='out'?-1:1)*(Number(s.amount)||0);
+  const by=m=>mine.filter(s=>s.method===m).reduce((t,s)=>t+sg(s),0),bank=by('Bank'),cash=by('Cash'),total=bank+cash;
+  const mNet=mine.filter(s=>mk(s.date)===S.month).reduce((t,s)=>t+sg(s),0);
+  const dot=c=>`<i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:5px"></i>`;
+  const hero=`<section class="card hero"><div class="lbl">Total saved${S.owner!=='Both'?' · '+S.owner:''}</div><div class="big ${total<0?'neg':'pos'}">${money(total)}</div><div class="flow" aria-hidden="true"><i style="background:var(--blue);flex:${Math.max(bank,0)||0.001}"></i><i style="background:var(--in);flex:${Math.max(cash,0)||0.001}"></i></div><div class="trio"><div><span>${dot('var(--blue)')}In bank</span><b>${money(bank)}</b></div><div><span>${dot('var(--in)')}In cash</span><b>${money(cash)}</b></div><div><span>${ml(S.month)}</span><b class="${mNet<0?'neg':'pos'}">${mNet>0?'+':''}${money(mNet)}</b></div></div></section>`;
+  const pg={};mine.forEach(s=>{const k=(s.desc||'').trim()||'General savings',key=k.toLowerCase();(pg[key]=pg[key]||{name:k,v:0}).v+=sg(s)});
+  const ps=Object.values(pg).filter(x=>Math.abs(x.v)>=0.005).sort((a,b)=>b.v-a.v);
+  const purpose=ps.length>1?`<section><div class="h"><h2>What it is for</h2></div><div class="card">${ps.map(x=>`<div class="kv"><span>${esc(x.name)}</span><b>${money(x.v)}</b></div>`).join('')}</div></section>`:'';
+  const chips=`<div class="chips" data-noswipe>${[['All','All'],['Bank','Bank'],['Cash','Cash']].map(c=>`<button class="chip ${f===c[0]?'on':''}" data-a="savFilter" data-v="${c[0]}">${c[1]}</button>`).join('')}</div>`;
+  const list=mine.filter(s=>f==='All'||s.method===f).sort((a,b)=>String(b.date).localeCompare(String(a.date))||String(b.id).localeCompare(String(a.id)));
+  const row=s=>{const out=s.kind==='out',first=String(s.note||'').split('\n')[0].slice(0,40);return `<button class="row" data-a="savOpen" data-id="${esc(s.id)}"><span class="badge ${out?'expense':'income'}">${ic(out?'down':'up',19)}</span><span class="rmain"><span class="rtitle">${esc(s.desc||(out?'Taken out':'Savings'))}</span><span class="rsub">${esc(s.method)} · ${esc(s.owner)} · ${esc(fmtDate(s.date))}${first?' · '+esc(first):''}</span></span><span class="ramt ${out?'neg':'pos'}">${out?'−':'+'}${money(s.amount)}</span></button>`};
+  const gm={};list.forEach(s=>(gm[mk(s.date)]=gm[mk(s.date)]||[]).push(s));
+  const body=Object.keys(gm).sort().reverse().map(k=>{const n=gm[k].reduce((t,s)=>t+sg(s),0);return `<section><div class="h"><h2 ${k===S.month?'style="color:var(--blue)"':''}>${ml(k)}</h2><span class="${n<0?'neg':'pos'}" style="font-weight:800">${n>0?'+':''}${money(n)}</span></div><div class="card list">${gm[k].map(row).join('')}</div></section>`}).join('');
+  const empty=`<div class="card empty"><b>${savings.length?'No matches':'No savings yet'}</b>${savings.length?'Try another filter.':'Tap + to record money you put aside, in the bank or in cash.'}</div>`;
+  return `<div class="stack">${hero}${purpose}${chips}${body||empty}</div>`;
+}
+function savSheet(id){
+  const s=id?savings.find(x=>x.id===id):null,kind=s?s.kind:'in',owner=s?s.owner:(S.owner==='AZ'?'AZ':'ZZ'),meth=s?s.method:'Bank';
+  openSheet(`<h3>${s?'Edit saving':'Add saving'}</h3><div class="muted">Money you put aside, in the bank or in cash</div>
+  <form data-form="sav" data-id="${esc(id||'')}" novalidate>
+   <div class="field"><label class="lab">Type</label>${segHtml('sKind',[['in','Save money'],['out','Take out']],kind)}</div>
+   <div class="field"><label for="sgAmt">Amount</label><input class="input amount-in" id="sgAmt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0.00" value="${s?esc(s.amount):''}"></div>
+   <div class="field"><label for="sgDesc">What is it for? (optional)</label><input class="input" id="sgDesc" list="savfor" placeholder="e.g. Emergency fund, Hajj" value="${s?esc(s.desc||''):''}" autocomplete="off"><datalist id="savfor">${[...new Set(savings.map(x=>x.desc).filter(Boolean))].map(n=>`<option value="${esc(n)}">`).join('')}</datalist></div>
+   <div class="field"><label class="lab">Account</label>${segHtml('sOwner',[['ZZ','ZZ'],['AZ','AZ']],owner)}</div>
+   <div class="field"><label class="lab">Saved in</label>${segHtml('sMeth',[['Bank','Bank'],['Cash','Cash']],meth)}</div>
+   <div class="field"><label for="sgDate">Date</label><input class="input" id="sgDate" type="date" value="${esc(s?s.date:todayStr())}"></div>
+   <div class="field"><label for="sgNote">Note (optional)</label><div class="chips" style="margin-top:2px"><button type="button" class="chip" style="height:30px;font-size:12px" data-a="listFmt" data-t="sgNote" data-k="bullet">• List</button><button type="button" class="chip" style="height:30px;font-size:12px" data-a="listFmt" data-t="sgNote" data-k="num">1. Numbered</button></div><textarea class="input noteta" id="sgNote" rows="3" placeholder="Bank name, who kept the cash, details..." style="height:auto;min-height:92px;padding:12px 14px;line-height:1.45;resize:none;font-family:inherit;font-size:15px">${s?esc(s.note||''):''}</textarea></div>
+   <p class="errmsg" id="err" role="alert"></p>
+   <div class="btns"><button class="btn block" type="submit">${s?'Save changes':'Save'}</button>${s?`<button type="button" class="btn danger block" data-a="savDelete" data-id="${esc(id)}">Delete</button>`:''}</div>
+  </form>`,()=>{if(!s)setTimeout(()=>{const a=$('sgAmt');a&&a.focus()},300)});
 }
 
 /* ---------- sheets ---------- */
@@ -694,16 +753,17 @@ function catsSheet(msg){
   <div style="margin-top:6px">${categories.map((c,i)=>LOCKED.includes(c)?`<div class="catedit"><div class="input" style="display:flex;align-items:center;background:var(--soft)">${esc(c)}</div></div>`:`<div class="catedit"><input class="input" data-cat="${i}" value="${esc(c)}"><button class="btn ghost" data-a="catRename" data-i="${i}">Save</button><button class="btn danger" data-a="catDelete" data-i="${i}" aria-label="Delete ${esc(c)}">${ic('x',16)}</button></div>`).join('')}</div>
   <div class="catedit" style="margin-top:16px"><input class="input" id="catNew" placeholder="New category"><button class="btn" data-a="catAdd2">Add</button></div>`);
 }
-function backupObj(){return{app:'ZZ & AZ TRACKER',formatVersion:1,exportedAt:new Date().toISOString(),records,schedules,debts,notes,scheduleDates:readJSON(K.dates,{}),categories,title}}
+function backupObj(){return{app:'ZZ & AZ TRACKER',formatVersion:1,exportedAt:new Date().toISOString(),records,schedules,debts,notes,savings,scheduleDates:readJSON(K.dates,{}),categories,title}}
 function reportHtml(per,o){
   const yr=S.month.slice(0,4),inP=d=>per==='year'?String(d).slice(0,4)===yr:mk(d)===S.month,months=per==='year'?Array.from({length:12},(_,i)=>yr+'-'+String(i+1).padStart(2,'0')):[S.month];
   const own=r=>o==='Both'||r.owner===o,recs=records.filter(r=>inP(r.date)&&own(r)).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.desc).localeCompare(String(b.desc)));
   const dest=x=>x.toPerson||(x.owner==='ZZ'?'AZ':'ZZ'),td=(v,c)=>`<td${c?` class="${c}"`:''}>${v}</td>`;
   const plabel=per==='year'?'Year '+yr:ml(S.month),acc=o==='Both'?'ZZ and AZ':o+' account';
   // summary
-  const sumRows=months.map(m=>{const t=totals(monthRecs(m,o),m,o);return `<tr>${td(ml(m))}${td(money(t.salary),'n')}${td(money(t.otherInc),'n')}${td(money(t.expense),'n')}${td(money(t.into),'n')}${td(money(t.out),'n')}${td(money(t.net),'n')}</tr>`}).join('');
-  const T=months.reduce((a,m)=>{const t=totals(monthRecs(m,o),m,o);['salary','otherInc','expense','into','out','net'].forEach(k=>a[k]=(a[k]||0)+t[k]);return a},{});
-  const summary=`<h2>1. Summary</h2><table><thead><tr><th>Month</th><th class="n">Salary received</th><th class="n">Other income</th><th class="n">Expenses paid</th><th class="n">Transfer in</th><th class="n">Transfer out</th><th class="n">Left</th></tr></thead><tbody>${sumRows}</tbody>${months.length>1?`<tfoot><tr>${td('Total')}${['salary','otherInc','expense','into','out','net'].map(k=>td(money(T[k]||0),'n')).join('')}</tr></tfoot>`:''}</table><div class="sub">Only items you ticked as paid, received or sent are counted.</div>`;
+  const rowsT=months.map(m=>({m,t:totals(monthRecs(m,o),m,o)})),sumK=k=>rowsT.reduce((a,x)=>a+(x.t[k]||0),0);
+  const sumRows=rowsT.map(({m,t})=>`<tr>${td(ml(m))}${td(money(t.carry),'n')}${td(money(t.salary),'n')}${td(money(t.otherInc-t.carry),'n')}${td(money(t.expense),'n')}${td(money(t.into),'n')}${td(money(t.out),'n')}${td(money(t.net),'n')}</tr>`).join('');
+  const lastT=rowsT[rowsT.length-1].t,firstT=rowsT[0].t;
+  const summary=`<h2>1. Summary</h2><table><thead><tr><th>Month</th><th class="n">Brought forward</th><th class="n">Salary received</th><th class="n">Other income</th><th class="n">Expenses paid</th><th class="n">Transfer in</th><th class="n">Transfer out</th><th class="n">Left</th></tr></thead><tbody>${sumRows}</tbody>${months.length>1?`<tfoot><tr>${td('Total')}${td(money(firstT.carry),'n')}${td(money(sumK('salary')),'n')}${td(money(sumK('otherInc')-sumK('carry')),'n')}${td(money(sumK('expense')),'n')}${td(money(sumK('into')),'n')}${td(money(sumK('out')),'n')}${td(money(lastT.net),'n')}</tr></tfoot>`:''}</table><div class="sub">Only items you ticked as paid, received or sent are counted. Brought forward is the money left from the previous month, counted as income. For a whole year, Left is the balance at the end of the year.</div>`;
   // monthly payment plans
   const plans=schedules.filter(x=>o==='Both'||x.owner===o||(x.category==='Transfer'&&dest(x)===o)).map(x=>{const all=Math.max(1,mDiff(x.startMonth,x.endMonth)+1)*(x.twice?2:1),isX=x.category==='Transfer',done=records.filter(r=>r.scheduleId===x.id&&(isX?r.type==='Transfer Out':true)&&r.paid).length,amt=Number(x.amount||0)*(x.twice?2:1);return `<tr>${td(esc(x.desc))}${td(isX?esc(x.owner)+' → '+esc(dest(x)):esc(x.owner))}${td(esc(x.category))}${td(money(amt),'n')}${td(x.open?'From '+ml(x.startMonth)+' · no end':ml(x.startMonth)+' to '+ml(x.endMonth))}${td(x.open?done+' done':done+' of '+all+' done','n')}</tr>`}).join('');
   const planSec=`<h2>2. Monthly payments (plans)</h2>${plans?`<table><thead><tr><th>Description</th><th>Account</th><th>Type</th><th class="n">Per month</th><th>Period</th><th class="n">Progress</th></tr></thead><tbody>${plans}</tbody></table>`:'<div class="sub">None.</div>'}`;
@@ -721,7 +781,9 @@ function reportHtml(per,o){
   // debts
   const ds=debts.filter(d=>o==='Both'||d.owner===o).map(d=>({d,st:dStat(d)}));
   const debtSec=`<h2>6. Debts</h2>${ds.length?`<table><thead><tr><th>Person</th><th>Item</th><th>Account</th><th>Type</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Left</th></tr></thead><tbody>${ds.map(({d,st})=>`<tr>${td(esc(d.person))}${td(esc(d.item||''))}${td(esc(d.owner))}${td(d.dir==='owed'?'Owes me':'I owe')}${td(money(st.total),'n')}${td(money(st.paid),'n')}${td(money(st.left),'n')}</tr>`).join('')}</tbody></table>`:'<div class="sub">None.</div>'}`;
-  return `<h1>ZA Tracker report</h1><div class="sub">${esc(plabel)} · ${esc(acc)} · printed ${esc(todayStr())}</div>${summary}${planSec}${billSec}${expSec}${incSec}${debtSec}`;
+  const sv=savings.filter(s=>(o==='Both'||s.owner===o)&&inP(s.date)).sort((a,b)=>String(a.date).localeCompare(String(b.date))),svS=s=>(s.kind==='out'?-1:1)*(Number(s.amount)||0),svAll=savings.filter(s=>o==='Both'||s.owner===o),svM=m=>svAll.filter(s=>s.method===m).reduce((t,s)=>t+svS(s),0);
+  const savSec=`<h2>7. Savings</h2>${sv.length?`<table><thead><tr><th>Date</th><th>For</th><th>Account</th><th>Saved in</th><th>Type</th><th class="n">Amount</th></tr></thead><tbody>${sv.map(s=>`<tr>${td(esc(s.date))}${td(esc(s.desc||''))}${td(esc(s.owner))}${td(esc(s.method))}${td(s.kind==='out'?'Taken out':'Saved')}${td((s.kind==='out'?'−':'+')+money(s.amount),'n')}</tr>`).join('')}</tbody><tfoot><tr><td colspan="5">Net this period</td>${td(money(sv.reduce((t,s)=>t+svS(s),0)),'n')}</tr></tfoot></table>`:'<div class="sub">No savings in this period.</div>'}<div class="sub">Total saved so far: Bank ${money(svM('Bank'))} · Cash ${money(svM('Cash'))} · Total ${money(svM('Bank')+svM('Cash'))}</div>`;
+  return `<h1>ZA Tracker report</h1><div class="sub">${esc(plabel)} · ${esc(acc)} · printed ${esc(todayStr())}</div>${summary}${planSec}${billSec}${expSec}${incSec}${debtSec}${savSec}`;
 }
 function exportSheet(){
   const txt=JSON.stringify(backupObj(),null,2);
@@ -739,7 +801,7 @@ function runImport(text){
   let data;try{data=JSON.parse(String(text||''))}catch(e){data=null}
   if(!data||data.app!=='ZZ & AZ TRACKER'||!Array.isArray(data.records)||!Array.isArray(data.schedules)||!Array.isArray(data.debts)){const e=$('err');if(e)e.textContent='This is not a ZZ & AZ Tracker backup.';return}
   confirmSheet('Replace current data?',`This backup has ${data.records.length} records, ${data.schedules.length} bills and ${data.debts.length} debts. It will replace everything on this phone.`,'Restore',()=>{
-    snapshot();records=data.records;schedules=data.schedules;debts=data.debts;notes=Array.isArray(data.notes)?data.notes:[];
+    snapshot();records=data.records;schedules=data.schedules;debts=data.debts;notes=Array.isArray(data.notes)?data.notes:[];savings=Array.isArray(data.savings)?data.savings:[];
     if(Array.isArray(data.categories)&&data.categories.length)categories=data.categories.filter(c=>typeof c==='string'&&c.trim());
     LOCKED.forEach(c=>{if(!categories.includes(c))categories.push(c)});
     if(typeof data.title==='string'&&data.title.trim()){title=data.title.trim();writeRaw(K.title,title)}
@@ -758,11 +820,11 @@ const A={
   yearPrev(){S.pickYear=String(+S.pickYear-1);monthSheet()},yearNext(){S.pickYear=String(+S.pickYear+1);monthSheet()},
   pickMonthClose(d){S.month=d.v;S.pickYear=null;closeSheet();render()},
   thisMonth(){S.month=mk(todayStr());closeSheet();render()},
-  add(){if(S.view==='debts')debtSheet();else txSheet()},
+  add(){if(S.view==='debts')debtSheet();else if(S.view==='sav')savSheet();else txSheet()},
   addBill(){txSheet(null,{type:'Expense',cat:'Loan'})},
   closeSheet,confirmOk(){const cb=confirmCb;confirmCb=null;closeSheet();cb&&cb()},
   sFreq(d){qsa('[data-seg="sFreq"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));const f=$('sDay2F');if(f)f.hidden=d.v!=='2'},
-  seg(d){if(d.n==='salFreq'){draft.twice=d.v==='2';draft.day1=Number($('tDay1').value)||draft.day1;draft.day2=Number(($('tDay2')||{}).value)||draft.day2;syncTx();return}if(d.n==='dDir'){qsa('[data-seg="dDir"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));const L=DL[d.v];if($('dPersonLbl'))$('dPersonLbl').textContent=L.who;if($('dPaidLbl'))$('dPaidLbl').textContent=L.paidNow;if($('dSub'))$('dSub').textContent=L.sub;return}if(d.n==='nKind'){qsa('[data-seg=\"nKind\"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));return}if(d.n==='rpm'){const r=rec(d.id);if(r){r.paymentMethod=d.v;persist();qsa('[data-seg="rpm"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));render()}return}
+  seg(d){if(['sKind','sOwner','sMeth','nOwner','rPer','rOwn'].includes(d.n)){qsa('[data-seg="'+d.n+'"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));return}if(d.n==='salFreq'){draft.twice=d.v==='2';draft.day1=Number($('tDay1').value)||draft.day1;draft.day2=Number(($('tDay2')||{}).value)||draft.day2;syncTx();return}if(d.n==='dDir'){qsa('[data-seg="dDir"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));const L=DL[d.v];if($('dPersonLbl'))$('dPersonLbl').textContent=L.who;if($('dPaidLbl'))$('dPaidLbl').textContent=L.paidNow;if($('dSub'))$('dSub').textContent=L.sub;return}if(d.n==='nKind'){qsa('[data-seg=\"nKind\"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));return}if(d.n==='rpm'){const r=rec(d.id);if(r){r.paymentMethod=d.v;persist();qsa('[data-seg="rpm"] button').forEach(b=>b.classList.toggle('on',b.dataset.v===d.v));render()}return}
     if(!draft&&d.n!=='dOwner')return;
     if(d.n==='type'){draft.type=d.v;if(d.v==='Income'){draft.cat='Salary';draft.open=true}else if(d.v==='Expense'){if(draft.cat==='Salary')draft.cat='Other';draft.open=false}}
     else if(d.n==='owner')draft.owner=d.v;else if(d.n==='to')draft.to=d.v;else if(d.n==='pm')draft.pm=d.v;
@@ -788,7 +850,13 @@ const A={
   debtEdit(d){debtSheet(d.id)},
   spendAll(){S.view='act';S.type='Expense';S.all=false;S.cat=null;S.q='';window.scrollTo(0,0);render()},
   listFmt(d){listFmt(d.t,d.k)},
-  debtDir(d){S.debtDir=d.v;render()},payEdit(d){paySheet(d.id,d.pid)},
+  debtDir(d){S.debtDir=d.v;render()},
+  savOpen(d){savSheet(d.id)},savFilter(d){S.savF=d.v;render()},
+  savDelete(d){const x=savings.find(y=>y.id===d.id);if(!x)return;snapshot();savings=savings.filter(y=>y.id!==d.id);closeSheet();commit();toast('Deleted',true)},
+  openMonth(d){S.month=d.v;S.view='home';S.pickYear=null;closeSheet();window.scrollTo(0,0);render()},
+  carryOpen(d){const p=d.v,o=d.o||S.owner,t=totals(monthRecs(p,o),p,o),nx=mAdd(p,1),cf=carryOf(nx,o),nm=carryName(nx);
+    const kv=(l,v,c)=>`<div class="kv"><span>${l}</span><b class="${c||''}">${v}</b></div>`;
+    openSheet(`<h3>${nm} balance</h3><div class="muted">${o==='Both'?'ZZ and AZ':o+' account'} · left over in ${ml(p)} and counted as income in ${ml(nx)}</div><div class="card" style="margin:14px 0"><div class="muted">Moved to ${ml(nx)}</div><div class="pos" style="font-weight:800;font-size:28px;letter-spacing:-.5px">+${money(cf)}</div></div>${t.carry?kv('Brought in from '+carryName(p)+' balance','+'+money(t.carry),'pos'):''}${kv('Salary received','+'+money(t.salary),'pos')}${kv('Other income','+'+money(t.otherInc-t.carry),'pos')}${kv('Transfer in','+'+money(t.into),'pos')}${kv('Transfer out','−'+money(t.out),'neg')}${kv('Money out','−'+money(t.expense),'neg')}${kv('Left at the end of '+ml(p),money(t.net))}${Math.abs(cf-Math.max(0,t.net))>0.005?`<div class="note">A negative balance is not carried forward, so ${ml(nx)} starts from ${money(cf)}.</div>`:''}<div class="btns"><button class="btn block" data-a="openMonth" data-v="${esc(p)}">Open ${ml(p)}</button></div>`)},payEdit(d){paySheet(d.id,d.pid)},
   printSheet(){
     const per=[['month',ml(S.month)],['year','Whole year '+S.month.slice(0,4)]];
     openSheet(`<h3>Print report (A4)</h3><div class="muted">Bills, monthly payments, all expenses, income and transfers in a page layout made for paper.</div><div class="field"><label class="lab">Period</label>${segHtml('rPer',per,'month')}</div><div class="field"><label class="lab">Account</label>${segHtml('rOwn',[['ZZ','ZZ'],['AZ','AZ'],['Both','Both']],S.owner)}</div><div class="btns"><button class="btn block" data-a="printGo">Open A4 report</button></div><p class="muted" style="margin-top:10px">In the print screen, choose <b>Save as PDF</b> (paper size A4) or send it straight to a printer.</p>`)},
@@ -799,9 +867,10 @@ const A={
     const m=S.month,o=S.owner,items=[];
     records.forEach(r=>{if(r.type==='Income'&&!r.scheduleId&&mk(r.date)===m&&(o==='Both'||r.owner===o))items.push({title:r.desc,sub:(r.category||'Income')+' · '+r.owner+' · '+r.date,amt:Number(r.amount)||0,date:r.date})});
     debtNew(m,o).forEach(({d,p,payer,cred})=>items.push({title:payer+' paid back',sub:'Debt · '+d.item+' · '+cred+' · '+p.date,amt:Number(p.amount)||0,date:p.date}));
+    (o==='Both'?['ZZ','AZ']:[o]).forEach(ow=>{const c=carryOf(m,ow);if(c>=0.005)items.push({title:carryName(m)+' balance',sub:'Brought forward from '+carryName(m)+' · '+ow+' · tap for details',amt:c,date:m+'-99',carry:true,pm:mAdd(m,-1),o:ow})});
     items.sort((a,b)=>b.date.localeCompare(a.date));
     const tot=items.reduce((x,i)=>x+i.amt,0);
-    openSheet(`<h3>Other income</h3><div class="muted">${ml(m)}${o!=='Both'?' · '+o:''} · everything that is not monthly salary</div><div class="card" style="margin:14px 0"><div class="muted">Total</div><div class="pos" style="font-weight:800;font-size:24px">${money(tot)}</div></div>${items.length?`<div class="list">${items.map(i=>`<div class="row"><span class="badge income">${ic('up',19)}</span><span class="rmain"><span class="rtitle">${esc(i.title)}</span><span class="rsub">${esc(i.sub)}</span></span><span class="ramt pos">+${money(i.amt)}</span></div>`).join('')}</div>`:'<div class="empty">No other income this month.</div>'}`)},
+    openSheet(`<h3>Other income</h3><div class="muted">${ml(m)}${o!=='Both'?' · '+o:''} · everything that is not monthly salary</div><div class="card" style="margin:14px 0"><div class="muted">Total</div><div class="pos" style="font-weight:800;font-size:24px">${money(tot)}</div></div>${items.length?`<div class="list">${items.map(i=>`<${i.carry?`button class="row" data-a="carryOpen" data-v="${esc(i.pm)}" data-o="${esc(i.o)}"`:'div class="row"'}><span class="badge income">${ic('up',19)}</span><span class="rmain"><span class="rtitle">${esc(i.title)}</span><span class="rsub">${esc(i.sub)}</span></span><span class="ramt pos">+${money(i.amt)}</span></${i.carry?'button':'div'}>`).join('')}</div>`:'<div class="empty">No other income this month.</div>'}`)},
   hdet(d){
     const m=S.month,o=S.owner,mine=records.filter(r=>counted(r)&&mk(r.date)===m&&(o==='Both'||r.owner===o)),other=x=>x==='ZZ'?'AZ':'ZZ';
     let title,items,cls,badge,ico,sign;
@@ -818,7 +887,7 @@ const A={
   payDel(d){const x=debts.find(y=>y.id===d.id);if(!x)return;ensurePay(x);snapshot();x.payments=x.payments.filter(p=>p.id!==d.pid);syncDebtStatus(x);commit();debtDetail(d.id);toast('Payment removed',true)},
   togglePaidDebt(d){const x=debts.find(y=>y.id===d.id);if(!x)return;x.status=x.status==='paid'?'unpaid':'paid';buzz();commit()},
   debtDelete(d){const x=debts.find(y=>y.id===d.id);if(!x)return;snapshot();debts=debts.filter(y=>y.id!==d.id);closeSheet();commit();toast('Debt deleted',true)},
-  undo(){if(!snap)return;const o=JSON.parse(snap);records=o.records;schedules=o.schedules;debts=o.debts;categories=o.categories;notes=o.notes||notes;snap=null;$('toast').classList.remove('show');closeSheet();commit()},
+  undo(){if(!snap)return;const o=JSON.parse(snap);records=o.records;schedules=o.schedules;debts=o.debts;categories=o.categories;notes=o.notes||notes;savings=o.savings||savings;snap=null;$('toast').classList.remove('show');closeSheet();commit()},
   settings(){settingsSheet()},
   async gSignIn(){const f=CLOUD.fb;if(!f){cloudInit();return}gateBusy(true,'Opening Google…');
     try{if(f.auth.currentUser){await onSignedIn(f.auth.currentUser);return}await f.authM.signInWithPopup(f.auth,new f.authM.GoogleAuthProvider())}
@@ -827,7 +896,7 @@ const A={
   goAccount(){closeSheet();S.view='acct';window.scrollTo(0,0);render()},
   signOutAsk(){confirmSheet('Sign out?','Your records stay safe in the cloud and come back when you sign in again. They will be removed from this phone until then.','Sign out',()=>A.gSignOut())},
   async gSignOut(){const f=CLOUD.fb;if(!f)return;await cloudFlush();if(CLOUD.unsub){CLOUD.unsub();CLOUD.unsub=null}CLOUD.ref=null;
-    CLOUD.applying=true;records=[];schedules=[];debts=[];notes=[];categories=BASE_CATS.slice();persist();CLOUD.applying=false;try{localStorage.removeItem('zzaz_cloud_dirty')}catch(e){}
+    CLOUD.applying=true;records=[];schedules=[];debts=[];notes=[];savings=[];categories=BASE_CATS.slice();persist();CLOUD.applying=false;try{localStorage.removeItem('zzaz_cloud_dirty')}catch(e){}
     closeSheet();S.view='home';render();try{await f.authM.signOut(f.auth)}catch(e){toast('Could not sign out')}},
   async shareAdd(){const el=$('shareEmail'),er=$('shareErr');const em=(el.value||'').trim().toLowerCase();er.textContent='';
     if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){er.textContent='Enter a full email address.';return}
@@ -843,7 +912,7 @@ const A={
   async saveFile(){const name='ZZ_AZ_TRACKER_Backup_'+todayStr()+'.json',data=JSON.stringify(backupObj(),null,2);try{if(typeof claude!=='undefined'&&claude.use){const dl=await claude.use('downloads');if(!dl)throw 0;await dl.save({filename:name,data})}else{const u=URL.createObjectURL(new Blob([data],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}toast('Backup saved')}catch(e){const el=$('err');if(el)el.textContent=(e&&e.code==='declined')?'Save cancelled.':'Saving files is not available here. Use “Copy as text” and paste it into Notes or an email.'}},
   async copyBackup(){const t=$('bk');try{await navigator.clipboard.writeText(t.value);toast('Copied')}catch(e){t.select();try{document.execCommand('copy');toast('Copied')}catch(_){$('err').textContent='Press and hold the text to copy it.'}}},
   importPaste(){runImport($('impText').value)},
-  eraseAsk(){confirmSheet('Erase everything?','All transactions, bills and debts will be removed'+(CLOUD&&CLOUD.ref?' from the cloud and from every phone that uses this tracker':' on this phone')+'. Make a backup first if you might need them.','Erase all',()=>{snapshot();records=[];schedules=[];debts=[];notes=[];commit();toast('All data erased',true)})}
+  eraseAsk(){confirmSheet('Erase everything?','All transactions, bills and debts will be removed'+(CLOUD&&CLOUD.ref?' from the cloud and from every phone that uses this tracker':' on this phone')+'. Make a backup first if you might need them.','Erase all',()=>{snapshot();records=[];schedules=[];debts=[];notes=[];savings=[];commit();toast('All data erased',true)})}
 };
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(!t||!A[t.dataset.a])return;A[t.dataset.a](t.dataset,t,e)});
 document.addEventListener('input',e=>{if(e.target.id==='q'){S.q=e.target.value;renderActList()}});
@@ -866,6 +935,11 @@ document.addEventListener('submit',e=>{
     if(!(data.amount>0))return err.textContent='Enter an amount above 0.';if(!data.person)return err.textContent=L.who;if(!data.item)return err.textContent='What is it for?';if(acctOf(data.person)===data.owner)return err.textContent='Choose the other account, or type a different name.';if(acctOf(data.person))data.person=acctOf(data.person);if(!data.date)return err.textContent='Choose a date.';
     if(id){const d=debts.find(x=>x.id===id);if(d){const st=dStat(d);if(data.amount<st.paid-0.005)return err.textContent='The total cannot be less than the '+money(st.paid)+' already '+L.paid.toLowerCase()+'.';snapshot();Object.assign(d,data);syncDebtStatus(d);closeSheet();commit();toast('Saved',true)}}
     else{const pre=Number(($('dPaidNow')||{}).value||0);if(pre<0||pre>data.amount+0.005)return err.textContent='The amount already '+L.paid.toLowerCase()+' cannot be more than the total.';snapshot();const nd={id:uid(),status:'unpaid',payments:[],...data};if(pre>0)nd.payments.push({id:uid(),date:data.date,amount:Math.round(pre*100)/100,note:dir==='owed'?'Received before adding':'Paid before adding'});syncDebtStatus(nd);debts.push(nd);S.debtDir=dir;closeSheet();commit();toast('Saved',true)}}
+  else if(f==='sav'){const id=e.target.dataset.id,err=$('err'),on=n=>(qsa('[data-seg="'+n+'"] button.on')[0]||{dataset:{}}).dataset.v;
+    const kind=on('sKind')||'in',owner=on('sOwner')||'ZZ',method=on('sMeth')||'Bank',amount=Math.round(Number($('sgAmt').value)*100)/100,date=$('sgDate').value,desc=$('sgDesc').value.trim(),note=$('sgNote').value.trim();
+    if(!(amount>0))return err.textContent='Enter an amount above 0.';if(!date)return err.textContent='Choose a date.';
+    if(kind==='out'){const have=savings.filter(x=>x.id!==id&&x.owner===owner&&x.method===method).reduce((t,x)=>t+(x.kind==='out'?-1:1)*(Number(x.amount)||0),0);if(amount>have+0.005)return err.textContent='Only '+money(have)+' is saved in '+method.toLowerCase()+' for '+owner+'.'}
+    snapshot();const data={owner,kind,method,amount,date,desc,note};if(id){const s=savings.find(x=>x.id===id);if(s)Object.assign(s,data)}else savings.push({id:uid(),...data});closeSheet();commit();toast('Saved',true)}
   else if(f==='note'){const id=e.target.dataset.id,text=$('nText').value.trim(),date=$('nDate').value,err=$('err');if(!text)return err.textContent='Write something first.';
     const kind=(qsa('[data-seg="nKind"] button.on')[0]||{dataset:{v:'task'}}).dataset.v,nown=(qsa('[data-seg="nOwner"] button.on')[0]||{dataset:{v:'ZZ'}}).dataset.v;snapshot();if(id){const n=notes.find(x=>x.id===id);if(n){n.owner=nown;n.text=text;n.date=date||'';n.kind=kind;if(kind==='stay'){n.done=false;n.doneAt=''}}}else notes.push({id:uid(),owner:nown,text,date:date||'',kind,done:false,by:myName(),created:new Date().toISOString()});closeSheet();commit();toast('Note saved',true)}
   else if(f==='pay'){const id=e.target.dataset.id,d=debts.find(x=>x.id===id),er=$('perr');if(!d)return;const st=dStat(d),L=DL[dirOf(d)],amt=Number($('pAmt').value),date=$('pDate').value,note=$('pNote').value.trim();
@@ -898,12 +972,12 @@ const cfg=window.FIREBASE_CONFIG;
 const cfgOk=!!(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE'));
 const SYNC_TXT={local:'This phone only',saving:'Saving…',synced:'Synced',offline:'Offline, will sync when back online',error:'Sync problem'};
 function setSync(st){CLOUD.state=st;const d=$('syncDot');if(d){d.className='sync '+st;d.title=SYNC_TXT[st]||''}const t=$('syncTxt');if(t)t.textContent=SYNC_TXT[st]||''}
-const payloadObj=()=>({records,schedules,debts,notes,categories,title});
+const payloadObj=()=>({records,schedules,debts,notes,savings,categories,title});
 const payloadStr=()=>JSON.stringify(payloadObj());
 function parsePayload(str){try{const p=JSON.parse(str);if(p&&Array.isArray(p.records)&&Array.isArray(p.schedules)&&Array.isArray(p.debts))return p}catch(e){}return null}
-const hasData=p=>!!p&&(p.records.length||p.schedules.length||p.debts.length||(p.notes&&p.notes.length));
+const hasData=p=>!!p&&(p.records.length||p.schedules.length||p.debts.length||(p.notes&&p.notes.length)||(p.savings&&p.savings.length));
 function applyRemote(p){
-  CLOUD.applying=true;records=p.records;schedules=p.schedules;debts=p.debts;notes=Array.isArray(p.notes)?p.notes:[];
+  CLOUD.applying=true;records=p.records;schedules=p.schedules;debts=p.debts;notes=Array.isArray(p.notes)?p.notes:[];if(Array.isArray(p.savings))savings=p.savings;
   if(Array.isArray(p.categories)&&p.categories.length)categories=p.categories.filter(c=>typeof c==='string'&&c.trim());
   LOCKED.forEach(c=>{if(!categories.includes(c))categories.push(c)});
   [...records,...schedules].forEach(x=>{if(x.category&&x.category!=='Transfer'&&!categories.includes(x.category))categories.push(x.category)});
@@ -950,7 +1024,7 @@ async function attach(u){
   const noAccess=()=>{const er=new Error('noaccess');er.noAccess=true;er.email=email;return er};
   let snap;
   try{snap=await fsM.getDoc(ref)}catch(e){if(e.code==='permission-denied')throw noAccess();throw e}
-  const localHas=!!(records.length||schedules.length||debts.length||notes.length);
+  const localHas=!!(records.length||schedules.length||debts.length||notes.length||savings.length);
   let unsynced=false;try{unsynced=localStorage.getItem('zzaz_cloud_dirty')==='1'}catch(e){}
   if(!snap.exists()){
     if(!isOwner)throw noAccess();
