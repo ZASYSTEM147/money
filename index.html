@@ -248,7 +248,7 @@ const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(
 const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
 
 /* ---------- storage (same keys as the original tracker, so old data and backups still work) ---------- */
-const K={notes:'zzaz_notes_v1',rec:'zzaz_money_manager_v3',sch:'zzaz_all_schedules_v1',dates:'zzaz_schedule_dates_v1',debt:'zzaz_personal_debts_v1',cat:'zzaz_custom_categories_v1',title:'zzaz_tracker_title_v1',sav:'zzaz_savings_v1'};
+const K={notes:'zzaz_notes_v1',rec:'zzaz_money_manager_v3',sch:'zzaz_all_schedules_v1',dates:'zzaz_schedule_dates_v1',debt:'zzaz_personal_debts_v1',cat:'zzaz_custom_categories_v1',title:'zzaz_tracker_title_v1',sav:'zzaz_savings_v1',cs:'zzaz_carry_start_v1'};
 const readJSON=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const writeRaw=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const BASE_CATS=['Loan','Installment','Bill','Subscription','Vehicle','Commitment','Utilities','Family','Cash','Cash withdrawal','Appliance','Salary','Other'];
@@ -259,6 +259,7 @@ let debts=readJSON(K.debt,[]);if(!Array.isArray(debts))debts=[];
 let notes=readJSON(K.notes,[]);if(!Array.isArray(notes))notes=[];
 let savings=readJSON(K.sav,[]);if(!Array.isArray(savings))savings=[];
 let carryMemo={},carryFirst;
+let carryStart=(()=>{try{return localStorage.getItem(K.cs)||'2026-11'}catch(e){return'2026-11'}})();
 let categories=readJSON(K.cat,null);
 categories=Array.isArray(categories)?categories.filter(c=>typeof c==='string'&&c.trim()):BASE_CATS.slice();
 LOCKED.forEach(c=>{if(!categories.includes(c))categories.push(c)});
@@ -267,7 +268,7 @@ let title=(()=>{try{return localStorage.getItem(K.title)||'ZZ & AZ Tracker'}catc
 function persist(){
   carryMemo={};carryFirst=undefined;
   if(typeof cloudDirty==='function')cloudDirty();
-  writeRaw(K.notes,JSON.stringify(notes));writeRaw(K.rec,JSON.stringify(records));writeRaw(K.sch,JSON.stringify(schedules));writeRaw(K.debt,JSON.stringify(debts));writeRaw(K.cat,JSON.stringify(categories));writeRaw(K.sav,JSON.stringify(savings));
+  writeRaw(K.notes,JSON.stringify(notes));writeRaw(K.rec,JSON.stringify(records));writeRaw(K.sch,JSON.stringify(schedules));writeRaw(K.debt,JSON.stringify(debts));writeRaw(K.cat,JSON.stringify(categories));writeRaw(K.sav,JSON.stringify(savings));writeRaw(K.cs,carryStart);
   writeRaw(K.dates,JSON.stringify(Object.fromEntries(schedules.map(x=>[x.id,{startMonth:x.startMonth,endMonth:x.endMonth,startLabel:x.startLabel,endLabel:x.endLabel}]))));
 }
 
@@ -287,7 +288,7 @@ function debtIn(m,o=S.owner){return debtNew(m,o).reduce((t,x)=>t+(Number(x.p.amo
 const counted=r=>!r.scheduleId||!!r.paid;
 function totals(list,m,o,nc){let salary=0,otherInc=0,expense=0,out=0,into=0,debt=0,carry=0;if(m)debt=debtIn(m,o);if(m&&!nc)carry=carryOf(m,o);list.forEach(r=>{if(!counted(r))return;const a=Number(r.amount)||0;if(r.type==='Income'){if(r.scheduleId)salary+=a;else otherInc+=a}else if(r.type==='Expense')expense+=a;else if(r.type==='Transfer Out')out+=a;else if(r.type==='Transfer In')into+=a});otherInc+=debt+carry;const income=salary+otherInc;return{salary,otherInc,income,expense,debt,carry,balance:income-expense,out,into,totalIn:income+into,net:income-expense-out+into}}
 /* Left-over money of a month moves to the next month as income (only a positive balance is carried). */
-function firstMonth(){if(carryFirst!==undefined)return carryFirst;let f=null;const up=d=>{if(!d)return;const k=mk(d);if(!f||k<f)f=k};records.forEach(r=>{if(counted(r))up(r.date)});debts.forEach(d=>{ensurePay(d);d.payments.forEach(p=>up(p.date))});carryFirst=f;return f}
+function firstMonth(){if(carryFirst!==undefined)return carryFirst;let f=null;const up=d=>{if(!d)return;const k=mk(d);if(!f||k<f)f=k};records.forEach(r=>{if(counted(r))up(r.date)});debts.forEach(d=>{ensurePay(d);d.payments.forEach(p=>up(p.date))});if(f&&/^\d{4}-\d{2}$/.test(carryStart||'')&&carryStart>f)f=carryStart;carryFirst=f;return f}
 function carryOf(m,o=S.owner){
   if(o==='Both')return carryOf(m,'ZZ')+carryOf(m,'AZ');
   const first=firstMonth();if(!first||m<=first||mDiff(first,m)>240)return 0;
@@ -741,6 +742,7 @@ function monthSheet(){
 function settingsSheet(){
   openSheet(`<h3>Settings</h3><div class="muted">${CLOUD&&CLOUD.ref?'Synced to your Google account.':'Your records are saved on this phone, in this browser.'}</div>${cloudBlock()}
   <div class="field"><label for="setTitle">Tracker name</label><div class="catedit" style="margin-top:0"><input class="input" id="setTitle" value="${esc(title)}" maxlength="40"><button class="btn" data-a="saveTitle">Save</button></div></div>
+  <div class="field"><label for="setCarry">Carry left-over money from</label><div class="catedit" style="margin-top:0"><input class="input" id="setCarry" type="month" value="${esc(carryStart)}"><button class="btn" data-a="saveCarry">Save</button></div><div class="muted" style="font-size:12px">Left-over money only moves forward from this month. Earlier months are not carried.</div></div>
   <div style="margin-top:12px">
    <button class="menuitem" data-a="catsSheet">Manage categories ${ic('right',18)}</button>
    <button class="menuitem" data-a="exportSheet">Back up my data ${ic('right',18)}</button>
@@ -753,7 +755,7 @@ function catsSheet(msg){
   <div style="margin-top:6px">${categories.map((c,i)=>LOCKED.includes(c)?`<div class="catedit"><div class="input" style="display:flex;align-items:center;background:var(--soft)">${esc(c)}</div></div>`:`<div class="catedit"><input class="input" data-cat="${i}" value="${esc(c)}"><button class="btn ghost" data-a="catRename" data-i="${i}">Save</button><button class="btn danger" data-a="catDelete" data-i="${i}" aria-label="Delete ${esc(c)}">${ic('x',16)}</button></div>`).join('')}</div>
   <div class="catedit" style="margin-top:16px"><input class="input" id="catNew" placeholder="New category"><button class="btn" data-a="catAdd2">Add</button></div>`);
 }
-function backupObj(){return{app:'ZZ & AZ TRACKER',formatVersion:1,exportedAt:new Date().toISOString(),records,schedules,debts,notes,savings,scheduleDates:readJSON(K.dates,{}),categories,title}}
+function backupObj(){return{app:'ZZ & AZ TRACKER',formatVersion:1,exportedAt:new Date().toISOString(),records,schedules,debts,notes,savings,carryStart,scheduleDates:readJSON(K.dates,{}),categories,title}}
 function reportHtml(per,o){
   const yr=S.month.slice(0,4),inP=d=>per==='year'?String(d).slice(0,4)===yr:mk(d)===S.month,months=per==='year'?Array.from({length:12},(_,i)=>yr+'-'+String(i+1).padStart(2,'0')):[S.month];
   const own=r=>o==='Both'||r.owner===o,recs=records.filter(r=>inP(r.date)&&own(r)).sort((a,b)=>String(a.date).localeCompare(String(b.date))||String(a.desc).localeCompare(String(b.desc)));
@@ -801,7 +803,7 @@ function runImport(text){
   let data;try{data=JSON.parse(String(text||''))}catch(e){data=null}
   if(!data||data.app!=='ZZ & AZ TRACKER'||!Array.isArray(data.records)||!Array.isArray(data.schedules)||!Array.isArray(data.debts)){const e=$('err');if(e)e.textContent='This is not a ZZ & AZ Tracker backup.';return}
   confirmSheet('Replace current data?',`This backup has ${data.records.length} records, ${data.schedules.length} bills and ${data.debts.length} debts. It will replace everything on this phone.`,'Restore',()=>{
-    snapshot();records=data.records;schedules=data.schedules;debts=data.debts;notes=Array.isArray(data.notes)?data.notes:[];savings=Array.isArray(data.savings)?data.savings:[];
+    snapshot();records=data.records;schedules=data.schedules;debts=data.debts;notes=Array.isArray(data.notes)?data.notes:[];savings=Array.isArray(data.savings)?data.savings:[];if(typeof data.carryStart==='string'&&data.carryStart)carryStart=data.carryStart;
     if(Array.isArray(data.categories)&&data.categories.length)categories=data.categories.filter(c=>typeof c==='string'&&c.trim());
     LOCKED.forEach(c=>{if(!categories.includes(c))categories.push(c)});
     if(typeof data.title==='string'&&data.title.trim()){title=data.title.trim();writeRaw(K.title,title)}
@@ -903,6 +905,7 @@ const A={
     if((CLOUD.members||[]).includes(em)){er.textContent='Already added.';return}
     try{await CLOUD.fb.fsM.updateDoc(CLOUD.ref,{members:CLOUD.fb.fsM.arrayUnion(em)});CLOUD.members=[...(CLOUD.members||[]),em];render();toast('Added '+em)}catch(e){er.textContent='Could not add: '+(e.code||e.message)}},
   async shareRemove(d){try{await CLOUD.fb.fsM.updateDoc(CLOUD.ref,{members:CLOUD.fb.fsM.arrayRemove(d.e)});CLOUD.members=(CLOUD.members||[]).filter(x=>x!==d.e);render();toast('Removed')}catch(e){toast('Could not remove')}},
+  saveCarry(){const v=$('setCarry').value;if(!v)return;carryStart=v;closeSheet();commit();toast('Carry-over starts in '+ml(v))},
   saveTitle(){const v=$('setTitle').value.trim();if(!v)return;title=v;writeRaw(K.title,v);cloudDirty();closeSheet();render();toast('Name updated')},
   catsSheet(){catsSheet()},
   catAdd2(){const n=$('catNew').value.trim();if(!n)return;if(categories.some(c=>c.toLowerCase()===n.toLowerCase())){catsSheet('That category already exists.');return}categories.push(n);persist();catsSheet()},
@@ -972,12 +975,12 @@ const cfg=window.FIREBASE_CONFIG;
 const cfgOk=!!(cfg&&cfg.apiKey&&!String(cfg.apiKey).startsWith('PASTE'));
 const SYNC_TXT={local:'This phone only',saving:'Saving…',synced:'Synced',offline:'Offline, will sync when back online',error:'Sync problem'};
 function setSync(st){CLOUD.state=st;const d=$('syncDot');if(d){d.className='sync '+st;d.title=SYNC_TXT[st]||''}const t=$('syncTxt');if(t)t.textContent=SYNC_TXT[st]||''}
-const payloadObj=()=>({records,schedules,debts,notes,savings,categories,title});
+const payloadObj=()=>({records,schedules,debts,notes,savings,carryStart,categories,title});
 const payloadStr=()=>JSON.stringify(payloadObj());
 function parsePayload(str){try{const p=JSON.parse(str);if(p&&Array.isArray(p.records)&&Array.isArray(p.schedules)&&Array.isArray(p.debts))return p}catch(e){}return null}
 const hasData=p=>!!p&&(p.records.length||p.schedules.length||p.debts.length||(p.notes&&p.notes.length)||(p.savings&&p.savings.length));
 function applyRemote(p){
-  CLOUD.applying=true;records=p.records;schedules=p.schedules;debts=p.debts;notes=Array.isArray(p.notes)?p.notes:[];if(Array.isArray(p.savings))savings=p.savings;
+  CLOUD.applying=true;records=p.records;schedules=p.schedules;debts=p.debts;notes=Array.isArray(p.notes)?p.notes:[];if(Array.isArray(p.savings))savings=p.savings;if(typeof p.carryStart==='string'&&p.carryStart)carryStart=p.carryStart;
   if(Array.isArray(p.categories)&&p.categories.length)categories=p.categories.filter(c=>typeof c==='string'&&c.trim());
   LOCKED.forEach(c=>{if(!categories.includes(c))categories.push(c)});
   [...records,...schedules].forEach(x=>{if(x.category&&x.category!=='Transfer'&&!categories.includes(x.category))categories.push(x.category)});
